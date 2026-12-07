@@ -1,5 +1,56 @@
 [
-  { "label": "clear", "type": "func", "detail": "clear display show()" },
-  { "label": "show", "type": "func", "detail": "show display show()" },
-  { "label": "lcd", "type": "func", "detail": "set text display lcd(text:string,cursor_h:number,cursor_v:number)" }
+  {
+    "label": "udp",
+    "type": "func",
+    "insert": "udp(${0}, ${1})",
+    "detail": "udp(peer:number, value:string | number | array) => ok:number",
+    "description": "Send UDP data."
+  },
+  {
+    "label": "udp",
+    "type": "event",
+    "detail": "UDP packet from a peer<br>$e0=peer:number<br>$e1=type:number (0 text, 1 int, 2 uint, 3 float, 4 bytes)<br>$e2=size:number"
+  },
+  {
+    "label": "ds",
+    "type": "func",
+    "insert": "ds(${0})",
+    "detail": "ds(id:string | number) => temperature:float",
+    "description": "Dallas temperature."
+  },
+  {
+    "label": "dsCount",
+    "type": "func",
+    "insert": "dsCount()",
+    "detail": "dsCount() => count:uint",
+    "description": "Dallas sensor count."
+  },
+  {
+    "label": "udpData",
+    "type": "func",
+    "insert": "udpData(${0})",
+    "detail": "udpData(type:number) => any",
+    "description": "Read UDP payload."
+  },
+  {
+    "label": "clear",
+    "type": "func",
+    "insert": "clear()",
+    "detail": "clear() => ok:number",
+    "description": "Clear the OLED buffer."
+  },
+  {
+    "label": "show",
+    "type": "func",
+    "insert": "show()",
+    "detail": "show() => ok:number",
+    "description": "Flush the OLED buffer."
+  },
+  {
+    "label": "lcd",
+    "type": "func",
+    "insert": "lcd(${0}, ${1}, ${2})",
+    "detail": "lcd(text:string, x:number, y:number) => ok:number",
+    "description": "Draw text on the OLED at x, y."
+  }
 ]

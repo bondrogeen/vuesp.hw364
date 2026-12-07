@@ -2,7 +2,7 @@
 
 ![Плата HW-364A/B](github/images/hw364/board.svg)
 
-**Коротко:** HW-364 — это не отдельный OLED-модуль, а готовая плата NodeMCU на ESP8266 с уже распаянным дисплеем SSD1306 128×64. В проекте Vuesp она работает как локальный веб-интерфейс с экраном, Wi-Fi, ScriptRunner и обновлением по воздуху.
+**Коротко:** HW-364 — это не отдельный OLED-модуль, а готовая плата NodeMCU на ESP8266 с уже распаянным дисплеем SSD1306 128×64. В проекте Vuesp она работает как локальный веб-интерфейс с экраном, Wi-Fi, bytecode-скриптами и обновлением по воздуху.
 
 ## Что это за устройство
 
@@ -49,7 +49,7 @@ HW-364A и HW-364B — две версии одной платы. Отличаю
 | VCC | 3V3 | 3.3 В |
 | GND | GND | GND |
 
-В прошивке проекта это зафиксировано в `src/device/device.cpp`:
+В прошивке проекта это зафиксировано в `src/display/display.cpp`:
 
 ```cpp
 Wire.begin(14, 12);
@@ -59,6 +59,19 @@ display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
 ## Схема подключения
 
 ![Схема I2C](github/images/hw364/i2c.svg)
+
+## Порты GPIO
+
+| GPIO | Пин NodeMCU | Режим | Примечание |
+| --- | --- | --- | --- |
+| 4 | D2 | вход с подтяжкой | кнопка по умолчанию |
+| 5 | D1 | вход с подтяжкой | кнопка по умолчанию |
+| 13 | D7 | PWM 0–255 | свободный выход |
+| 17 | A0 | ADC 0–4095 | единственный аналоговый вход |
+| 12 | D5 | служебный | SCL дисплея |
+| 14 | D6 | служебный | SDA дисплея |
+
+Порты GPIO12 и GPIO14 остаются в списке портов, но в разделе «Служебные»: прошивка не настраивает их как GPIO, чтобы не сломать I2C.
 
 На HW-364A/B дисплей уже соединён с ESP8266 на плате. Схема выше показывает логику подключения: SDA — GPIO14, SCL — GPIO12, адрес `0x3C`.
 
@@ -72,13 +85,14 @@ display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
 
 - локальный веб-сервер и WebSocket;
 - dashboard с портами и датчиками;
-- ScriptRunner для сценариев;
+- Wi-Fi AP+STA: точка доступа `vuesp.hw364-<ID>` и подключение к домашней сети;
+- скриптовый движок на bytecode (Script Studio);
 - LittleFS для веб-интерфейса и файлов;
 - OTA-обновление прошивки и файловой системы.
 
-Браузер открывает веб-интерфейс по IP платы, управляет портами и отправляет команды. ScriptRunner может выводить текст на OLED через функции `lcd`, `show` и `clear`.
+Браузер открывает веб-интерфейс по IP платы, управляет портами и отправляет команды. Скрипты могут выводить текст на OLED через функции `lcd`, `show` и `clear`.
 
-## Функции ScriptRunner
+## Функции скриптов
 
 | Функция | Назначение |
 | --- | --- |
@@ -88,35 +102,40 @@ display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
 
 Пример вывода текста:
 
-```text
-clear();lcd('Vuesp',0,0);lcd('HW-364 ready',0,18);show();
+```js
+clear();
+lcd('Vuesp', 0, 0);
+lcd('HW-364 ready', 0, 18);
+show();
 ```
 
 Пример по нажатию кнопки:
 
-```text
-on('btn');
+```js
+on('btn_c', (gpio, value, count) => {
   clear();
-  lcd('Button pressed',0,0);
+  lcd('Button pressed', 0, 0);
   show();
-end;
+});
 ```
 
-Строки в ScriptRunner — только в одинарных кавычках. Команды разделяются `;`.
+Строки — только в одинарных кавычках. Функции `lcd`, `show` и `clear` объявлены в `vuesp.config.yaml` и доступны из Script Studio.
+
+Дополнительно доступны функции `fade(port, value, time)`, `udp(peer, value)`, `udpData(type)`, `ds(id)` и `dsCount()`, а также события `btn`, `btn_c`, `btn_l`, `btn_r`, `time` и `udp`.
 
 ## Сборка и прошивка
 
 ```bash
 cd vue
 npm ci
-npm run build-web
+npm run build
 
 cd ..
-~/.platformio/penv/bin/pio run
-~/.platformio/penv/bin/pio run -t buildfs
+~/.platformio/penv/bin/pio run -e esp8266
+~/.platformio/penv/bin/pio run -e esp8266 -t buildfs
 ```
 
-Прошивка: `build/esp8266/firmware.bin`, файловая система: `build/esp8266/littlefs.bin`.
+Прошивка: `build/esp8266/firmware.bin`, файловая система: `build/esp8266/littlefs.bin`. Версия прошивки — `6.8.1`, web — `6.8.2`.
 
 Полная сборка (web + прошивка):
 
@@ -125,9 +144,17 @@ cd vue
 npm run build
 ```
 
+Заливка:
+
+```bash
+~/.platformio/penv/bin/pio run -e esp8266 -t upload
+~/.platformio/penv/bin/pio run -e esp8266 -t uploadfs
+```
+
 ## Ограничения
 
-- GPIO12 (D5) и GPIO14 (D6) заняты I2C-дисплеем.
+- GPIO12 (D5) и GPIO14 (D6) заняты I2C-дисплеем и показаны в разделе «Служебные»; в dashboard их нет.
+- GPIO4, GPIO5, GPIO13 (PWM) и GPIO17 (ADC) доступны для настройки и скриптов.
 - GPIO17 (A0) — единственный аналоговый вход.
 - Питание логики 3.3 В: не подавайте 5 В на GPIO.
 - Перед прошивкой проверьте ревизию платы: HW-364A и HW-364B отличаются USB-разъёмом.

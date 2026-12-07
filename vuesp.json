@@ -1,0 +1,45 @@
+{
+  "$schema": "https://vuesp.ru/schemas/vuesp.json",
+  "version": 1,
+  "repository": "https://github.com/bondrogeen/vuesp.hw364",
+  "name": "vuesp.hw364",
+  "summary": "HW-364A/B на ESP8266 с OLED SSD1306 128×64: локальный web UI Vuesp, dashboard, GPIO и скрипты на bytecode с функциями lcd(), show() и clear().",
+  "description": "## HW-364A / HW-364B\n\nГотовая плата NodeMCU на ESP8266 с распаянным OLED 0.96″ SSD1306 128×64. Дисплей подключён по I2C (SDA GPIO14, SCL GPIO12, адрес `0x3C`), поэтому эти пины вынесены в служебные и не используются как обычные GPIO.\n\nПрошивка Vuesp 6.8.1 даёт локальный web UI без облака: dashboard, настройка Wi-Fi (AP+STA), GPIO, файловая система, OTA и LittleFS. Уникальное имя точки доступа — `vuesp.hw364-<ID>`, имя устройства остаётся коротким: `vuesp.hw364`.\n\nДоступные порты:\n\n- GPIO4 и GPIO5 — входы с подтяжкой, режим кнопки по умолчанию;\n- GPIO13 — PWM 0–255;\n- GPIO17 (A0) — ADC 0–4095;\n- GPIO12 и GPIO14 — служебные, заняты I2C-дисплеем.\n\nСкрипты работают на bytecode (Script Studio). Для OLED доступны `clear()`, `lcd(text, x, y)` и `show()`; также доступны `fade()`, `udp()`, `udpData()`, `ds()` и `dsCount()`, события `btn*`, `time`, `udp`.\n\nНа плате есть кнопки RESET и FLASH, USB-UART и стабилизатор 3.3 В. Питание и логика — 3.3 В, подавать 5 В на GPIO нельзя.",
+  "descriptionEn": "## HW-364A / HW-364B\n\nA ready-made NodeMCU board on ESP8266 with a soldered 0.96″ SSD1306 128×64 OLED. The display uses I2C (SDA GPIO14, SCL GPIO12, address `0x3C`), so those pins are kept in the service list instead of being exposed as regular GPIO.\n\nVuesp 6.8.1 provides a local, cloud-free web UI: dashboard, Wi-Fi setup (AP+STA), GPIO, file system, OTA and LittleFS. The setup AP is unique — `vuesp.hw364-<ID>` — while the device name stays short: `vuesp.hw364`.\n\nAvailable ports:\n\n- GPIO4 and GPIO5 — pulled-up inputs, button mode by default;\n- GPIO13 — PWM 0–255;\n- GPIO17 (A0) — ADC 0–4095;\n- GPIO12 and GPIO14 — service ports reserved for the I2C display.\n\nScripts run on bytecode (Script Studio). The OLED exposes `clear()`, `lcd(text, x, y)` and `show()`; `fade()`, `udp()`, `udpData()`, `ds()` and `dsCount()` are also available, with `btn*`, `time` and `udp` events.\n\nThe board has RESET and FLASH buttons, USB-UART and a 3.3 V regulator. Logic is 3.3 V; do not apply 5 V to GPIO.",
+  "logo": "github/images/logo.png",
+  "cover": "github/images/cover.webp",
+  "screenshots": [
+    "github/images/screen/dashboard.webp",
+    "github/images/screen/gpio.webp",
+    "github/images/screen/script.webp",
+    "github/images/screen/settings.webp",
+    "github/images/screen/storage.webp",
+    "github/images/screen/home.webp"
+  ],
+  "platforms": [
+    "ESP8266"
+  ],
+  "tags": [
+    "esp8266",
+    "oled",
+    "ssd1306",
+    "display",
+    "i2c",
+    "io",
+    "home-automation",
+    "vuesp"
+  ],
+  "firmware": {
+    "version": "6.8.1",
+    "board": "esp8266"
+  },
+  "links": {
+    "docs": "https://github.com/bondrogeen/vuesp.hw364/blob/HEAD/DOCS.md"
+  },
+  "license": "MIT",
+  "template": {
+    "source": "github:bondrogeen/vuesp",
+    "ref": "master",
+    "commit": "ffe5e3cca22b25a37b724a2ba5530c8606a80906"
+  }
+}
